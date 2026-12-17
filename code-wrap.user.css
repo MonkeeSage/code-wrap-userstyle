@@ -1,0 +1,66 @@
+/* ==UserStyle==
+@name           Wrap code everywhere
+@namespace      code-wrap-userstyle
+@version        1.0.0
+@description    Wraps long lines in code on all sites instead of scrolling them horizontally
+@author         MonkeeSage
+@preprocessor   default
+==/UserStyle== */
+
+/*
+ * `text-wrap-mode` is the wrapping half of the `white-space` shorthand. Setting
+ * only that half leaves each site's whitespace handling alone: `pre` acts like
+ * `pre-wrap` (indentation kept) and `nowrap` acts like `normal`.
+ *
+ * Skipped: CodeMirror 5, which draws editable lines as <pre> and measures them
+ * itself, and Mermaid, which draws diagrams inside <pre>.
+ */
+
+/* Inline code. `break-word` rather than `anywhere`, because `anywhere` lets
+   table columns shrink until short names are split mid-word. */
+:is(code, kbd, samp, tt):not(:where(.CodeMirror *, .mermaid *)) {
+  text-wrap-mode: wrap !important;
+  overflow-wrap: break-word !important;
+}
+
+/* Code blocks, and everything in them, since highlighters often style the
+   individual lines and tokens. `anywhere` lets flex, grid and table layouts
+   shrink to fit. */
+:is(
+  pre, xmp, listing,
+  .hljs, .shiki, .prism-code, .prettyprint,
+  .blob-code-inner, .syntaxhighlighter .line
+):not(:where(.CodeMirror *, .mermaid, .mermaid *)),
+:is(
+  pre, xmp, listing,
+  .hljs, .shiki, .prism-code, .prettyprint,
+  .blob-code-inner, .syntaxhighlighter .line
+) :not(:where(.CodeMirror *, .mermaid *)) {
+  text-wrap-mode: wrap !important;
+  overflow-wrap: anywhere !important;
+}
+
+/* Some sites size the inner <code> to its longest line. */
+pre:not(:where(.CodeMirror *, .mermaid)) > code {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+/* Line-number gutters: keep "10" from becoming "1" over "0". Limited to code
+   blocks because names like .gutter are also used for page layout. The ids
+   match nothing; they only raise specificity above the rules above. */
+:is(pre, pre *, .hljs *, #_#_):is(
+  .gutter, .gutter *,
+  .rouge-gutter, .rouge-gutter *,
+  .lineno, .lineno *,
+  .linenos, .linenos *,
+  .linenodiv, .linenodiv *,
+  .line-number, .line-number *,
+  .line-numbers-rows, .line-numbers-rows *,
+  .hljs-ln-numbers, .hljs-ln-numbers *,
+  .lnt, .ln,
+  .lntd:first-child:not(:only-child) *
+) {
+  text-wrap-mode: nowrap !important;
+  overflow-wrap: normal !important;
+}
